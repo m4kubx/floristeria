@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Florescente — Floricultura & Eventos</title>
+<meta name="description" content="Cultivamos momentos inesquecíveis. Flores frescas, arranjos personalizados e decoração para eventos em Lisboa.">
+<meta property="og:title" content="Florescente — Floricultura & Eventos">
+<meta property="og:description" content="Cultivamos momentos inesquecíveis. Flores frescas, arranjos personalizados e decoração para eventos.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+  text-shadow: 0 4px 30px rgba(0,0,0,0.8);
+}
+
+#bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('assets/frames/frame_000.webp') center / cover no-repeat;
+  filter: blur(12px);
+  transform: scale(1.15);
+}
+
+#canvas-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  transition: filter 0.15s ease-out, transform 0.15s ease-out;
+}
+
+#canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#canvas-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.4) 100%);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 80px 24px;
+}
+.section-inner {
+  width: 100%;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #ff4a1a;
+  border: 1px solid rgba(255,107,53,0.3);
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 24px;
+}
+
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2.8rem, 8vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #fff;
+  margin-bottom: 16px;
+}
+h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+
+.tagline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 400;
+  font-style: italic;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 12px;
+}
+.subtitle {
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  font-weight: 300;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.6;
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+}
+.btn-primary {
+  background: #ff4a1a;
+  color: #fff;
+  padding: 14px 36px;
+}
+.btn-primary:hover {
+  background: #d63d0f;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255,74,26,0.3);
+}
+.btn-block { width: 100%; }
+.btn-large { padding: 18px 48px; font-size: 1.05rem; }
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #25d366;
+  color: #fff;
+  padding: 14px 36px;
+  margin-top: 16px;
+}
+.btn-whatsapp:hover {
+  background: #20bd5a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+}
+.whatsapp-icon { font-size: 1.3rem; }
+
+.hero-section { transition: opacity 0.6s ease; }
+.hero-section .subtitle { max-width: 520px; }
+.hero-hidden { opacity: 0 !important; }
+
+.reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+.glass-card {
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 40px 36px;
+}
+.glass-card h2 { margin-bottom: 8px; }
+.glass-card > p {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.form-group { margin-bottom: 16px; }
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #ff4a1a;
+  background: rgba(255,107,53,0.06);
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-group input[type="tel"] { letter-spacing: 0.5px; }
+
+.social-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.social-links span { font-size: 0.8rem; color: rgba(255,255,255,0.4); }
+.social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+.social-icon:hover { color: #fff; }
+.social-icon:hover {
+  background: rgba(255,74,26,0.25);
+  transform: translateY(-2px);
+}
+
+.cta-section { text-align: center; }
+.cta-section h2 { max-width: 600px; }
+.cta-section p {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.6);
+  max-width: 480px;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.whatsapp-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  transition: all 0.3s ease;
+}
+.whatsapp-float:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 30px rgba(37,211,102,0.5);
+}
+
+#particles {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  #canvas-wrap {
+    width: 52vw;
+  }
+
+  .content { margin-left: 52vw; }
+
+  .section { padding: 100px 48px; }
+
+  .section-inner {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .cta-section { text-align: left; }
+  .cta-section p { margin-left: 0; }
+}
+
+@media (max-width: 767px) {
+  .section { padding: 80px 16px; min-height: 100vh; }
+  .section-inner { width: 100%; max-width: 400px; margin: 0 auto; }
+  .glass-card { padding: 28px 20px; }
+  .whatsapp-float { bottom: 16px; right: 16px; width: 50px; height: 50px; font-size: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<div id="canvas-wrap">
+  <canvas id="videoCanvas"></canvas>
+  <div id="canvas-overlay"></div>
+</div>
+
+<div id="particles"></div>
+
+<div class="content">
+
+  <section id="hero" class="section hero-section">
+    <div class="section-inner">
+      <div class="badge">Floricultura & Eventos</div>
+      <h1>Florescente</h1>
+      <p class="tagline">Cultivamos momentos inesquecíveis</p>
+      <p class="subtitle">
+        Flores frescas, arranjos personalizados e decoração floral para tornar cada ocasião especial.
+        Da pequena surpresa ao grande evento.
+      </p>
+      <a href="#form" class="btn btn-primary">Ver Ramos</a>
+    </div>
+  </section>
+
+  <section id="form" class="section form-section">
+    <div class="section-inner reveal">
+      <div class="glass-card">
+        <h2>Solicite o seu orçamento</h2>
+        <p>Conte-nos sobre o seu evento. Teremos todo o gosto em criar o arranjo perfeito para si.</p>
+        <form>
+          <div class="form-group">
+            <input type="text" name="nome" placeholder="Nome" required>
+          </div>
+          <div class="form-group">
+            <input type="email" name="email" placeholder="E-mail" required>
+          </div>
+          <div class="form-group">
+            <input type="tel" name="telefone" placeholder="Telemóvel / WhatsApp" required>
+          </div>
+          <div class="form-group">
+            <textarea name="mensagem" placeholder="Mensagem — tipo de evento, data, preferências..." rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Solicitar Orçamento</button>
+        </form>
+        <div class="social-links">
+          <span>Siga-nos</span>
+          <a href="#" class="social-icon" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" class="social-icon" aria-label="Facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section cta-section">
+    <div class="section-inner reveal">
+      <h2>A beleza espera por si</h2>
+      <p>
+        Transforme o seu evento numa memória inesquecível com os nossos arranjos florais exclusivos.
+        Cada flor conta uma história — deixe-nos ajudar a escrever a sua.
+      </p>
+      <a href="#" class="btn btn-primary btn-large">Garantir Oferta Agora</a>
+      <a href="#" class="btn btn-whatsapp">
+        <svg class="whatsapp-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Fale connosco no WhatsApp
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<a href="#" class="whatsapp-float" aria-label="WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+const TOTAL_FRAMES = 30;
+const FRAME_PATH = 'assets/frames/';
+
+const canvas = document.getElementById('videoCanvas');
+const ctx = canvas.getContext('2d');
+const canvasWrap = document.getElementById('canvas-wrap');
+const overlay = document.getElementById('canvas-overlay');
+
+const frames = [];
+let loaded = 0;
+let currentFrame = -1;
+let ticking = false;
+
+function pad(n) { return String(n).padStart(3, '0'); }
+
+function preload() {
+  return new Promise(function(resolve) {
+    for (let i = 0; i < TOTAL_FRAMES; i++) {
+      var img = new Image();
+      img.src = FRAME_PATH + 'frame_' + pad(i) + '.webp';
+      img.onload = img.onerror = function() {
+        loaded++;
+        if (loaded >= TOTAL_FRAMES) resolve();
+      };
+      frames.push(img);
+    }
+  });
+}
+
+function resize() {
+  var w = canvasWrap.clientWidth;
+  var h = canvasWrap.clientHeight;
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  if (currentFrame >= 0) drawFrame(currentFrame);
+}
+
+function drawFrame(index) {
+  var img = frames[index];
+  if (!img || !img.complete) return;
+  var cw = canvas.clientWidth;
+  var ch = canvas.clientHeight;
+  var iw = img.naturalWidth || 1080;
+  var ih = img.naturalHeight || 1920;
+
+  var imgRatio = iw / ih;
+  var canRatio = cw / ch;
+
+  var sx, sy, sw, sh;
+  if (canRatio > imgRatio) {
+    sh = ih;
+    sw = ih * canRatio;
+    sx = (iw - sw) / 2;
+    sy = 0;
+  } else {
+    sw = iw;
+    sh = iw / canRatio;
+    sx = 0;
+    sy = (ih - sh) / 2;
+  }
+
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+}
+
+function update() {
+  var scrollTop = window.scrollY || window.pageYOffset;
+  var scrollH = document.documentElement.scrollHeight - window.innerHeight;
+  var pct = scrollH > 0 ? Math.min(scrollTop / scrollH, 1) : 0;
+  var idx = Math.min(Math.floor(pct * TOTAL_FRAMES), TOTAL_FRAMES - 1);
+
+  if (idx !== currentFrame) {
+    currentFrame = idx;
+    drawFrame(idx);
+  }
+
+  var blurAmt, scaleAmt, overlayOp;
+  if (pct < 0.3) {
+    blurAmt = 0;
+    scaleAmt = 1.5;
+    overlayOp = 0.6;
+  } else if (pct < 0.55) {
+    var t = (pct - 0.3) / 0.25;
+    blurAmt = t * 8;
+    scaleAmt = 1.5 + t * 0.075;
+    overlayOp = 0.6 - t * 0.5;
+  } else if (pct < 0.7) {
+    blurAmt = 8;
+    scaleAmt = 1.575;
+    overlayOp = 0.1;
+  } else if (pct < 0.85) {
+    var t2 = (pct - 0.7) / 0.15;
+    blurAmt = 8 * (1 - t2);
+    scaleAmt = 1.575 - t2 * 0.075;
+    overlayOp = 0.1 + t2 * 0.2;
+  } else {
+    blurAmt = 0;
+    scaleAmt = 1.5;
+    overlayOp = 0.4;
+  }
+
+  canvasWrap.style.filter = 'blur(' + blurAmt.toFixed(1) + 'px)';
+  canvasWrap.style.transform = 'scale(' + scaleAmt.toFixed(4) + ')';
+  overlay.style.opacity = overlayOp.toFixed(2);
+
+  var heroEl = document.getElementById('hero');
+  var heroBot = heroEl.offsetTop + heroEl.offsetHeight;
+  var heroPct = Math.min(Math.max((scrollTop - heroEl.offsetTop) / (heroBot - heroEl.offsetTop - window.innerHeight * 0.3), 0), 1);
+  heroEl.style.opacity = 1 - heroPct;
+}
+
+function onScroll() {
+  if (!ticking) {
+    requestAnimationFrame(function() {
+      update();
+      ticking = false;
+    });
+    ticking = true;
+  }
+}
+
+function initReveal() {
+  var els = document.querySelectorAll('.reveal');
+  function check() {
+    for (var i = 0; i < els.length; i++) {
+      var rect = els[i].getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.85) {
+        els[i].classList.add('visible');
+      }
+    }
+  }
+  window.addEventListener('scroll', check);
+  window.addEventListener('resize', check);
+  check();
+}
+
+preload().then(function() {
+  resize();
+  update();
+});
+
+window.addEventListener('scroll', onScroll);
+window.addEventListener('resize', function() {
+  resize();
+  update();
+});
+
+initReveal();
+
+function initParticles() {
+  if (typeof gsap === 'undefined') return;
+  var container = document.getElementById('particles');
+  var count = window.innerWidth < 768 ? 20 : 40;
+  var colors = ['rgba(255,74,26,', 'rgba(255,255,255,', 'rgba(255,200,100,'];
+  var w = window.innerWidth;
+  var h = window.innerHeight;
+
+  for (var i = 0; i < count; i++) { (function() {
+    var el = document.createElement('div');
+    el.className = 'particle';
+    var size = 2 + Math.random() * 5;
+    var x = Math.random() * w;
+    var y = Math.random() * h;
+    var ci = Math.floor(Math.random() * colors.length);
+    var alpha = 0.2 + Math.random() * 0.3;
+    el.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + x + 'px;top:' + y + 'px;background:' + colors[ci] + alpha + ');box-shadow:0 0 ' + (size * 3) + 'px ' + colors[ci] + (alpha * 0.4) + ');';
+    container.appendChild(el);
+
+    var dur = 12 + Math.random() * 20;
+    var endY = -(h * 0.3 + Math.random() * h * 0.4);
+    var endX = (Math.random() - 0.5) * w * 0.2;
+
+    (function loop() {
+      gsap.to(el, {
+        y: endY,
+        x: endX,
+        opacity: 0,
+        duration: dur,
+        ease: 'none',
+        onComplete: function() {
+          el.style.top = h + 'px';
+          el.style.left = Math.random() * w + 'px';
+          el.style.opacity = alpha;
+          endY = -(h * 0.3 + Math.random() * h * 0.4);
+          endX = (Math.random() - 0.5) * w * 0.2;
+          dur = 12 + Math.random() * 20;
+          loop();
+        },
+      });
+    })();
+  })(); }
+}
+initParticles();
+</script>
+</body>
+</html>
